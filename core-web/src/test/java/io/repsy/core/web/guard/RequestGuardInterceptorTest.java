@@ -29,6 +29,7 @@ class RequestGuardInterceptorTest {
   private final ClientAddressRateLimiter limiter = new ClientAddressRateLimiter(2, 60, 100);
   private final RequestGuardInterceptor guard = new RequestGuardInterceptor(limiter, MAX_PAYLOAD);
   private final MockHttpServletResponse response = new MockHttpServletResponse();
+  private final Object handler = new Object();
 
   private static MockHttpServletRequest post(final int contentLength) {
     final var request = new MockHttpServletRequest("POST", "/public");
@@ -39,7 +40,7 @@ class RequestGuardInterceptorTest {
 
   @Test
   void letsARequestWithinTheLimitsThrough() {
-    assertThat(guard.preHandle(post(MAX_PAYLOAD), response, new Object())).isTrue();
+    assertThat(guard.preHandle(post(MAX_PAYLOAD), response, handler)).isTrue();
   }
 
   @Test
@@ -48,25 +49,25 @@ class RequestGuardInterceptorTest {
     get.setRemoteAddr("1.1.1.1");
 
     for (var i = 0; i < 5; i++) {
-      assertThat(guard.preHandle(get, response, new Object())).isTrue();
+      assertThat(guard.preHandle(get, response, handler)).isTrue();
     }
     assertThat(limiter.trackedClients()).isZero();
   }
 
   @Test
   void refusesTheRequestOverTheRateLimit() {
-    guard.preHandle(post(1), response, new Object());
-    guard.preHandle(post(1), response, new Object());
+    guard.preHandle(post(1), response, handler);
+    guard.preHandle(post(1), response, handler);
 
     final var third = post(1);
-    assertThatThrownBy(() -> guard.preHandle(third, response, new Object()))
+    assertThatThrownBy(() -> guard.preHandle(third, response, handler))
         .isInstanceOf(TooManyRequestsException.class);
   }
 
   @Test
   void refusesADeclaredBodyAboveTheCap() {
     final var oversized = post(MAX_PAYLOAD + 1);
-    assertThatThrownBy(() -> guard.preHandle(oversized, response, new Object()))
+    assertThatThrownBy(() -> guard.preHandle(oversized, response, handler))
         .isInstanceOf(PayloadTooLargeException.class)
         .hasMessage("Payload too large");
   }
@@ -76,7 +77,7 @@ class RequestGuardInterceptorTest {
     final var chunked = post(1);
     chunked.setContent(null);
     chunked.addHeader("Transfer-Encoding", "chunked");
-    assertThatThrownBy(() -> guard.preHandle(chunked, response, new Object()))
+    assertThatThrownBy(() -> guard.preHandle(chunked, response, handler))
         .isInstanceOf(PayloadTooLargeException.class);
   }
 }
