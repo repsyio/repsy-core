@@ -30,7 +30,7 @@
     <guava.version>33.5.0-jre</guava.version>
     <java-jwt.version>4.5.0</java-jwt.version>
     <totp.version>1.7.1</totp.version>
-    <spring-cloud.version>2026.0.0</spring-cloud.version>
+    <spring-cloud.version>2026.0.1</spring-cloud.version>
     <spring-modulith.version>2.2.0</spring-modulith.version>
     <testcontainers-bom.version>2.0.5</testcontainers-bom.version>
     <!--
@@ -46,7 +46,7 @@
       https://github.com/h2database/h2database/issues/4342
       Drop the entry once spring-boot.version manages H2 >= 2.5.250.
     -->
-    <h2.version>2.5.252</h2.version>
+    <h2.version>2.6.260</h2.version>
   </properties>
 
   <dependencyManagement>
